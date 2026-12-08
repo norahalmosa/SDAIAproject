@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحليل مواصلات الرياض | Riyadh Transport Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>/*PLOTLY_JS*/</script>
+<style>
+  :root {
+    --teal: #008080; --purple: #9370DB; --crimson: #DC143C; --gold: #DAA520;
+    --ink: #1d2433; --muted: #5d6677; --bg: #f4f6fb; --card: #ffffff; --line: #e6e9f0;
+  }
+  * { box-sizing: border-box; }
+  header, main, footer { direction: rtl; }
+  body { margin: 0; font-family: Tajawal, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header {
+    background: linear-gradient(135deg, var(--teal) 0%, #2a6f97 50%, var(--purple) 100%);
+    color: #fff; padding: 48px 20px 64px; text-align: center; position: relative; overflow: hidden;
+  }
+  header::after {
+    content: ""; position: absolute; inset: auto -10% -60px -10%; height: 120px;
+    background: var(--bg); border-radius: 50% 50% 0 0;
+  }
+  header h1 { margin: 0 0 6px; font-size: clamp(28px, 5vw, 44px); font-weight: 800; }
+  header .en { opacity: .85; font-size: 18px; letter-spacing: .5px; }
+  header p.lead { max-width: 640px; margin: 14px auto 0; font-size: 17px; opacity: .95; line-height: 1.7; }
+  .modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .modes span { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+    padding: 6px 14px; border-radius: 999px; font-weight: 500; backdrop-filter: blur(4px); }
+  main { max-width: 1180px; margin: -30px auto 0; padding: 0 16px 40px; position: relative; z-index: 1; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .kpi { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: 0 6px 20px rgba(29,36,51,.07); text-align: center; }
+  .kpi b { display: block; direction: ltr; unicode-bidi: bidi-override; font-size: 28px; color: var(--teal); }
+  .kpi:nth-child(2) b { color: var(--purple); } .kpi:nth-child(3) b { color: var(--gold); } .kpi:nth-child(4) b { color: var(--crimson); }
+  .kpi small { color: var(--muted); font-size: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 18px; position: sticky; top: 0; z-index: 5;
+    background: var(--bg); padding: 10px 0; }
+  .tab { border: 0; background: var(--card); color: var(--ink); padding: 10px 18px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-weight: 700; box-shadow: 0 2px 8px rgba(29,36,51,.06); transition: .2s; }
+  .tab:hover { transform: translateY(-1px); }
+  .tab.active { background: linear-gradient(135deg, var(--teal), var(--purple)); color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 980px) { .grid { grid-template-columns: 1fr 1fr; } .card.wide { grid-column: 1 / -1; } }
+  .card { background: var(--card); border-radius: 20px; padding: 18px 18px 14px; box-shadow: 0 8px 26px rgba(29,36,51,.07);
+    border-top: 5px solid var(--teal); }
+  .card[data-day="2"] { border-top-color: var(--purple); } .card[data-day="3"] { border-top-color: var(--gold); }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card h3 { margin: 0; font-size: 21px; }
+  .card .sub { color: var(--muted); font-size: 13px; direction: ltr; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e7f4f4; color: var(--teal); }
+  .card[data-day="2"] .badge { background: #f0ebfb; color: var(--purple); }
+  .card[data-day="3"] .badge { background: #fbf3df; color: #a87b12; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .seg button { border: 1px solid var(--line); background: #fafbfd; padding: 7px 13px; border-radius: 10px; cursor: pointer;
+    font: inherit; font-size: 14px; color: var(--ink); transition: .15s; }
+  .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chart { width: 100%; min-height: 420px; direction: ltr; }
+  .insight { margin-top: 6px; background: linear-gradient(90deg, rgba(0,128,128,.08), rgba(147,112,219,.08));
+    border-right: 4px solid var(--teal); padding: 10px 14px; border-radius: 10px; font-size: 15px; line-height: 1.7; }
+  footer { text-align: center; color: var(--muted); padding: 26px 16px 40px; font-size: 14px; line-height: 1.9; }
+  footer .note { display: inline-block; background: #fff4e5; color: #8a5a00; padding: 8px 14px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚇 تحليل مواصلات الرياض</h1>
+  <div class="en">Riyadh Transport Analysis — Interactive Demo</div>
+  <p class="lead">مشروع تحليل بيانات على مدى ثلاثة أيام باستخدام Pandas و Matplotlib و Seaborn و Plotly، يقارن خمس وسائل نقل ويتعمّق في مترو الرياض.</p>
+  <div class="modes"><span>🚗 سيارة</span><span>🚇 مترو</span><span>🚌 باص</span><span>📱 تطبيق توصيل</span><span>🚶 مشي</span></div>
+</header>
+<main>
+  <section class="kpis">
+    <div class="kpi"><b>5</b><small>وسائل نقل</small></div>
+    <div class="kpi"><b>9</b><small>لابات في 3 أيام</small></div>
+    <div class="kpi"><b dir="ltr">{{ROWS}}</b><small>صف في أكبر جدول</small></div>
+    <div class="kpi"><b dir="ltr">-0.84</b><small>ارتباط التكلفة بالوقت</small></div>
+  </section>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-filter="all">الكل</button>
+    <button class="tab" data-filter="1">اليوم ١: الأساسيات</button>
+    <button class="tab" data-filter="2">اليوم ٢: تحليل أعمق</button>
+    <button class="tab" data-filter="3">اليوم ٣: فن الرسم</button>
+  </nav>
+  <section class="grid" id="grid"></section>
+</main>
+<footer>
+  <div class="note">⚠️ أسماء المحطات وتاريخ تشغيل المترو حقيقية، وجميع الأرقام افتراضية لأغراض التدريب.</div>
+  <div>الأكواد الكاملة موجودة في مجلد <b>notebooks</b> في نفس المستودع · Built with Python & Plotly</div>
+</footer>
+<script>
+const CARDS = /*CARDS_JSON*/;
+const DAY_LABEL = {1: "اليوم ١", 2: "اليوم ٢", 3: "اليوم ٣"};
+const WIDE = ["Transparency", "Seasonality", "Chart Makeover", "Shared vs Free Scales", "Count vs Rate"];
+const grid = document.getElementById("grid");
+const config = {responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"]};
+
+CARDS.forEach((c, i) => {
+  const el = document.createElement("article");
+  el.className = "card" + (WIDE.includes(c.en) ? " wide" : "");
+  el.dataset.day = c.day;
+  el.innerHTML = `
+    <div class="card-head"><h3>${c.ar}</h3><span class="badge">${DAY_LABEL[c.day]}</span></div>
+    <div class="sub">${c.en}</div>
+    <div class="seg">${c.variants.length > 1 ? c.variants.map((v, j) =>
+      `<button class="${j === 0 ? "on" : ""}" data-j="${j}">${v[0]}</button>`).join("") : ""}</div>
+    <div class="chart" id="chart-${i}"></div>
+    <div class="insight">💡 ${c.insight}</div>`;
+  grid.appendChild(el);
+  const draw = j => {
+    const fig = c.variants[j][1];
+    Plotly.react(`chart-${i}`, fig.data, fig.layout, config);
+  };
+  draw(0);
+  el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    el.querySelectorAll(".seg button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    draw(+b.dataset.j);
+  }));
+});
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  const f = t.dataset.filter;
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display = (f === "all" || card.dataset.day === f) ? "" : "none";
+  });
+  document.querySelectorAll(".chart").forEach(ch => {
+    if (ch.offsetParent) Plotly.Plots.resize(ch);
+  });
+}));
+</script>
+</body>
+</html>
