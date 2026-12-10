@@ -99,9 +99,8 @@ python demo/build_demo.py
 
 ## 🤝 الأمانة العلمية | Academic Integrity
 
-اخترتُ فكرة المشروع وطبّقتُ جميع اللابات على Google Colab وفسّرتُ نتائجها،
-واستعنتُ بأداة ذكاء اصطناعي (Claude) في الجوانب التقنية المساندة: توضيح بعض الأكواد، وتنظيم المستودع، وبناء صفحة الديمو.
-
+اخترت فكرة المشروع وطبّقت جميع اللابات على Google Colab وفسّرت نتائجها،
+واستعنت بأداة ذكاء اصطناعي (Claude) في الجوانب التقنية المساندة: توضيح بعض الأكواد، وتنظيم المستودع، وبناء صفحة الديمو.
 I chose the project idea, completed all labs in Google Colab, and interpreted the results.
 An AI assistant (Claude) supported the technical side: clarifying parts of the code,
 organizing the repository, and building the demo page.
@@ -109,8 +108,6 @@ organizing the repository, and building the demo page.
 ## 📚 المصادر | Sources
 
 - تاريخ تشغيل مترو الرياض (1 ديسمبر 2024): [Saudi Gazette](https://saudigazette.com.sa/article/647412) · [Arab News](https://www.arabnews.com/node/2583142)
-- ألوان آمنة لعمى الألوان: [Paul Tol's Colour Schemes](https://personal.sron.nl/~pault/)
-
 ---
 
 <p align="center">صُنع خلال الكورس باستخدام Python 🐍</p>
